@@ -3,8 +3,6 @@
 import { useState, ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { Sidebar } from "./Sidebar";
-import { BottomNav } from "./BottomNav";
-import { useUserRole } from "@/contexts/UserRoleContext";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -12,42 +10,21 @@ interface AppLayoutProps {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { role } = useUserRole();
-  const isGestor = role === "gestor";
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Sidebar — only rendered for gestores */}
-      {isGestor && (
-        <Sidebar
-          mobileOpen={sidebarOpen}
-          onMobileClose={() => setSidebarOpen(false)}
-        />
-      )}
+    <div className="min-h-screen bg-slate-950">
+      <Sidebar
+        mobileOpen={sidebarOpen}
+        onMobileClose={() => setSidebarOpen(false)}
+      />
 
-      {/* Main content area */}
-      <div
-        className={[
-          "flex flex-col min-h-screen transition-all duration-300",
-          // On desktop, push content right when sidebar is visible for gestores
-          isGestor ? "lg:pl-64" : "",
-        ].join(" ")}
-      >
+      <div className="flex flex-col min-h-screen lg:pl-60 transition-all duration-300">
         <Navbar onMenuOpen={() => setSidebarOpen(true)} />
 
-        <main
-          className={[
-            "flex-1 pt-16 px-4 py-6",
-            // Bottom padding for mobile bottom nav (alunos only)
-            !isGestor ? "pb-20 lg:pb-6" : "pb-6",
-          ].join(" ")}
-        >
+        <main className="flex-1 pt-16 p-5 lg:p-6">
           {children}
         </main>
       </div>
-
-      {/* Bottom nav — only for alunos on mobile */}
-      {!isGestor && <BottomNav />}
     </div>
   );
 }
